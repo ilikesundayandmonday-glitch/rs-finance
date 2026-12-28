@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차트의 품격 고객센터</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#0f172a;--card:#1b2740;--line:#33415f;--text:#f1f4fa;--sub:#aab6cc;--gold:#dcbd72;--ink:#1a1608}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#0a1020;color:var(--text);font:16px/1.6 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.app{height:100vh;height:100dvh;max-width:560px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+header svg{width:34px;height:34px;flex:none}
+header b{display:block;font-size:17px;line-height:1.3}header small{color:var(--sub);font-size:13px}
+#home{margin-left:auto;background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 12px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+#chat{flex:1;overflow-y:auto;padding:18px 16px 28px;position:relative}
+.bot,.me{max-width:88%;padding:13px 16px;border-radius:14px;white-space:pre-wrap;margin:0 0 12px;width:fit-content}
+.bot{background:var(--card);border-top-left-radius:4px}
+.me{background:var(--gold);color:var(--ink);margin-left:auto;border-top-right-radius:4px;font-weight:600}
+.pic{display:block;width:88%;margin:0 0 12px}.pic img{width:100%;border-radius:12px;display:block;aspect-ratio:4/5}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.links a{background:var(--gold);color:var(--ink);font-weight:700;text-decoration:none;padding:11px 16px;border-radius:10px;min-height:46px}
+.opts{display:grid;gap:8px;margin:0 0 18px}
+.opts p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.opts button{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px 15px;min-height:48px;text-align:left;cursor:pointer}
+.opts button:hover{border-color:var(--gold)}
+.opts.old{display:none}
+form{display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+input{flex:1;min-width:0;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+input::placeholder{color:var(--sub)}
+form button{font:inherit;font-weight:700;background:var(--gold);color:var(--ink);border:0;border-radius:10px;padding:0 20px;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<svg viewBox="0 0 34 34" fill="none" stroke="#dcbd72" stroke-width="1.8" aria-hidden="true"><path d="M17 2l13 7.5v15L17 32 4 24.500v-15z"/><path d="M11 13v9M17 10v13M23 12v8"/><path d="M9.500 15h3v4h-3zM15.500 13h3v6h-3zM21.500 14h3v3h-3z" fill="#dcbd72"/></svg>
+<div><b>차트의 품격 고객센터</b><small>자동 안내 챗봇</small></div>
+<button id="home" type="button">처음으로</button>
+</header>
+<main id="chat" aria-live="polite"></main>
+<form id="f"><input id="q" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="질문 입력" placeholder="궁금한 것을 적어 주세요"><button>보내기</button></form>
+</div>
+<script src="kb.js"></script>
+<script src="engine.js"></script>
+<script>
+const chat=document.getElementById("chat"),inp=document.getElementById("q");
+let ctx=null;
+const el=(tag,cls,txt)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;chat.appendChild(d);return d};
+const clearOpts=()=>chat.querySelectorAll(".opts").forEach(o=>o.classList.add("old"));
+const show=n=>{chat.scrollTop=n.offsetTop-14};
+function links(list){const d=el("div","links");list.forEach(([t,u])=>{const a=document.createElement("a");a.textContent=t;a.href=u.startsWith("/")?SITE+u:u;if(!u.startsWith("tel:")){a.target="_blank";a.rel="noopener"}d.appendChild(a)})}
+function opts(list,label){const d=el("div","opts");if(label){const p=document.createElement("p");p.textContent=label;d.appendChild(p)}
+ list.forEach(([t,go])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{const m=el("div","me",t);go();show(m)};d.appendChild(b)})}
+const item=i=>Array.isArray(i)?[i[0],()=>open(i[1])]:[KB[i].t,()=>open(i)];
+function menu(id){clearOpts();const n=el("div","bot",MENU[id].m);opts(MENU[id].o.map(item));return n}
+function open(id){
+ if(id[0]==="#")return menu(id.slice(1));
+ if(id.startsWith("s_")){ctx=id.slice(2);return render(answerOf("start",ctx))}
+ const e=KB[id];if(e.p)ctx=e.p;return render(answerOf(id,e.a&&typeof e.a==="object"?ctx:null));
+}
+function card(i){clearOpts();el("div","bot",BN[i]);const a=el("a","pic");a.href="img/binance_"+i+".png";a.target="_blank";const g=document.createElement("img");g.src=a.href;g.alt=BN[i];a.appendChild(g);
+ const o=[];if(i<5)o.push([i?"다음 장 보기":"1단계 보기",()=>card(i+1)]);else o.push(["카피 시작 방법",()=>open("s_copy")]);if(i)o.push(["이전 장",()=>card(i-1)]);o.push(["관리자에게 문의",()=>open("contact")]);opts(o)}
+function contact(){clearOpts();el("div","bot","담당 매니저에게 연락해 주세요.\n\n브라이언 매니저\n010-8158-1057\n\n상담 신청을 남기시면 담당자가 연락드립니다. 비밀번호나 인증 번호는 적지 마세요.");
+ links([["상담 신청하기","/consult/"],["브라이언 매니저 카카오톡","https://open.kakao.com/o/s5KfJHwi"],["브라이언 매니저 전화","tel:01081581057"]])}
+function render(r){
+ if(r.card)return card(0); if(r.contact)return contact();
+ clearOpts();el("div","bot",r.a);
+ if(r.l&&r.l.length)links(r.l.map(k=>L[k]));
+ let n=r.n||[];if(r.id==="start"&&ctx)n=n.filter(x=>!x.startsWith("s_"));
+ const S={s_mt5:"MT5 오토 시작하기",s_copy:"바이낸스 카피 시작하기",s_ultra:"바이낸스 Ultra 시작하기",s_mem:"멤버십 시작하기"};
+ if(n.length)opts(n.map(x=>S[x]?[S[x],()=>open(x)]:item(x)),"이어서 볼 만한 내용");
+}
+const log=[];let busy=false;
+const url=window.AI_URL_TEST||AI_URL;
+const mask=t=>t.replace(/[\w.+-]+@[\w.-]+/g,"[이메일]").replace(/\d[\d\- ]{7,}\d/g,"[번호]");
+async function askAI(text){
+ const c=new AbortController(),tm=setTimeout(()=>c.abort(),25000);
+ try{const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:[...log.slice(-6),{role:"user",content:mask(text)}]}),signal:c.signal});
+  if(!r.ok)return null;const d=await r.json();return typeof d.answer==="string"&&d.answer.trim()||null}catch(e){return null}finally{clearTimeout(tm)}}
+async function ask(text){
+ if(busy)return;
+ const m=el("div","me",text),r=reply(text,ctx);
+ /* 확실한 답은 바로, 애매하면 AI에게 */
+ if(url&&(r.type==="miss"||(r.type==="answer"&&r.score&&r.score<7))){
+  busy=true;clearOpts();const w=el("div","bot","답을 찾고 있습니다…");show(m);
+  const a=await askAI(text);w.remove();busy=false;
+  if(a){el("div","bot",a);log.push({role:"user",content:mask(text)},{role:"assistant",content:a});opts([["플랜 비교하기",()=>open("choose")],["관리자에게 문의",()=>open("contact")]]);show(m);return}
+ }
+ if(r.type==="answer"){if(r.ctx)ctx=r.ctx;const keep=ctx;if(!r.ctx)ctx=null;render(r);ctx=keep;if(r.a)log.push({role:"user",content:mask(text)},{role:"assistant",content:r.a})}
+ else if(r.type==="text"){clearOpts();el("div","bot",r.a)}
+ else{clearOpts();el("div","bot","제가 확실하게 답할 수 있는 내용을 찾지 못했습니다."+(r.near&&r.near.length?"\n혹시 이런 내용인가요?":"\n다른 말로 다시 적어 주시거나, 관리자에게 문의해 주세요."));
+  opts([...(r.near||[]).filter(x=>x!=="contact").map(item),["주제별로 찾아보기",()=>open("#all")],["관리자에게 문의",()=>open("contact")]])}
+ show(m)}
+document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();const t=inp.value.trim();if(!t||busy)return;inp.value="";ask(t)});
+inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.isComposing)e.stopPropagation()});
+document.getElementById("home").onclick=()=>{ctx=null;show(menu("home"))};
+menu("home");
+</script>
+</body>
+</html>

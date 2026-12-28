@@ -1,0 +1,20 @@
+차트의 품격 고객센터 설치 방법
+
+1. help 폴더를 통째로 홈페이지의 맨 위 폴더에 올립니다.
+   올린 뒤 https://chart-leaders.com/help/ 가 열리면 성공입니다.
+
+2. 홈페이지 공통 화면의 </body> 바로 위에 아래 한 줄을 넣습니다.
+   <script src="/help/widget.js" defer></script>
+   모든 화면 오른쪽 아래에 '고객센터' 버튼이 생깁니다.
+
+3. AI 답변 켜기 (선택)
+   1) ai-worker.js 를 Cloudflare Worker로 만듭니다.
+   2) Worker 설정값을 넣습니다.
+      ANTHROPIC_API_KEY : Claude API 열쇠 (반드시 '비밀'로 저장)
+      KB_URL            : https://chart-leaders.com/help/kb.js
+      ALLOWED_ORIGIN    : https://chart-leaders.com
+   3) help/kb.js 맨 위쪽 AI_URL 따옴표 안에 Worker 주소를 넣습니다.
+   4) Claude Console에서 월 사용 한도를, Cloudflare에서 접속 횟수 제한을 꼭 걸어 두세요.
+
+답변을 고칠 때는 help/kb.js 의 글만 바꾸면 됩니다.
+요금이나 조건이 바뀌면 이 파일도 함께 바꿔 주세요.
